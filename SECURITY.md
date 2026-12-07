@@ -88,7 +88,7 @@ These pins address:
 
 ### Remaining: glob
 
-`glob@7.2.3` (devDependency via `rimraf@3`) is inside the published range of GHSA-c6wh-w8c3-cv3g / CVE-2026-144291 (medium). The only patched release is `glob@14.0.6` or newer. That major is not applied here: `rimraf@3` loads glob with `require()`, and glob 14 is a different, ESM-only API. `src/ignore.ts`, the file named in the advisory, is not part of the glob 7.2.3 package.
+`glob@7.2.3` (devDependency via `rimraf@3`) is inside the published range of GHSA-c6wh-w8c3-cv3g / CVE-2026-144291 (medium). The only patched release is `glob@14.0.6` or newer. That major is not applied here: glob 14 has a different API. `rimraf@3` calls the result of `require('glob')` as a function, and in glob 14 that is an object, so forcing it makes the `rimraf@3` async API and CLI throw `TypeError: glob is not a function`. `src/ignore.ts`, the file named in the advisory, is not part of the glob 7.2.3 package.
 
 ## TypeScript Strict Mode
 
