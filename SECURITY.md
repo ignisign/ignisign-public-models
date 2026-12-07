@@ -74,24 +74,21 @@ if (errors.length > 0) {
 
 ## Dependency Security
 
-This project uses `resolutions` in package.json to ensure vulnerable transitive dependencies are upgraded:
+This project pins transitive dependencies so yarn (`resolutions`), pnpm (`pnpm.overrides`), and npm (`overrides`, including the lockfile-less publish install) avoid known vulnerable ranges.
 
-```json
-"resolutions": {
-  "validator": ">=13.15.22",
-  "minimatch": ">=3.1.4", 
-  "brace-expansion": ">=1.1.18",
-  "shell-quote": ">=1.11.0",
-  "diff": ">=4.0.4"
-}
-```
+`cross-spawn` selectors cover every range named by the current advisories, on both affected major lines: `cross-spawn@<6.0.8` → `6.0.10` and `cross-spawn@>=7.0.0 <7.1.1` → `7.1.2`. Yarn classic cannot express those selectors, so its `resolutions` entry pins the only copy in this tree (`npm-run-all` → `cross-spawn@^6.0.5`) to `6.0.10`.
 
-These resolutions address:
+These pins address:
 - CVE-2025-56200, CVE-2025-12758 (validator - XSS, DoS)
 - CVE-2026-26996, CVE-2026-27903, CVE-2026-27904 (minimatch - ReDoS)
 - CVE-2025-5889, CVE-2026-33750, CVE-2026-13149, CVE-2026-14257, CVE-2026-69152 (brace-expansion - DoS)
 - CVE-2026-9277, CVE-2026-13311, CVE-2026-102422 (shell-quote - Command injection, DoS)
 - CVE-2026-24001 (diff - DoS)
+- CVE-2026-137199, CVE-2026-137198, CVE-2026-137197 (cross-spawn - Windows command injection)
+
+### Remaining: glob
+
+`glob@7.2.3` (devDependency via `rimraf@3`) is inside the published range of GHSA-c6wh-w8c3-cv3g / CVE-2026-144291 (medium). The only patched release is `glob@14.0.6` or newer. That major is not applied here: glob 14 has a different API. `rimraf@3` calls the result of `require('glob')` as a function, and in glob 14 that is an object, so forcing it makes the `rimraf@3` async API and CLI throw `TypeError: glob is not a function`. `src/ignore.ts`, the file named in the advisory, is not part of the glob 7.2.3 package.
 
 ## TypeScript Strict Mode
 
