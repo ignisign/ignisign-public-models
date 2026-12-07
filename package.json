@@ -41,6 +41,22 @@
     "minimatch": "^3.1.5",
     "brace-expansion": "^1.1.22",
     "shell-quote": "^1.12.0",
-    "diff": "^4.0.4"
+    "diff": "^4.0.4",
+    "cross-spawn": "6.0.10"
+  },
+  "overrides": {
+    "cross-spawn@<6.0.8": "6.0.10",
+    "cross-spawn@>=7.0.0 <7.1.1": "7.1.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "validator": "^13.15.22",
+      "minimatch": "^3.1.5",
+      "brace-expansion": "^1.1.22",
+      "shell-quote": "^1.12.0",
+      "diff": "^4.0.4",
+      "cross-spawn@<6.0.8": "6.0.10",
+      "cross-spawn@>=7.0.0 <7.1.1": "7.1.2"
+    }
   }
 }
