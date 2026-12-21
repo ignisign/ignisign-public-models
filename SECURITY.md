@@ -78,6 +78,8 @@ This project pins transitive dependencies so yarn (`resolutions`), pnpm (`pnpm.o
 
 `cross-spawn` selectors cover every range named by the current advisories, on both affected major lines: `cross-spawn@<6.0.8` → `6.0.10` and `cross-spawn@>=7.0.0 <7.1.1` → `7.1.2`. Yarn classic cannot express those selectors, so its `resolutions` entry pins the only copy in this tree (`npm-run-all` → `cross-spawn@^6.0.5`) to `6.0.10`.
 
+`semver` selectors likewise cover every range named by GHSA-rfgr-cjwv-66j6 / CVE-2026-137201: `semver@<5.7.3` → `5.7.3`, `semver@>=6.0.0 <6.3.2` → `6.3.2`, and `semver@>=7.0.0 <7.8.6` → `7.8.6`. Yarn classic cannot express those selectors, so its `resolutions` entry pins the only copy in this tree (`cross-spawn` / `normalize-package-data` → `semver` 5.x) to `^5.7.3`.
+
 These pins address:
 - CVE-2025-56200, CVE-2025-12758 (validator - XSS, DoS)
 - CVE-2026-26996, CVE-2026-27903, CVE-2026-27904 (minimatch - ReDoS)
@@ -85,6 +87,7 @@ These pins address:
 - CVE-2026-9277, CVE-2026-13311, CVE-2026-102422 (shell-quote - Command injection, DoS)
 - CVE-2026-24001 (diff - DoS)
 - CVE-2026-137199, CVE-2026-137198, CVE-2026-137197 (cross-spawn - Windows command injection)
+- CVE-2026-137201 (semver - ReDoS in range parsing)
 
 ### Remaining: glob
 
