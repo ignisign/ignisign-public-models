@@ -89,9 +89,22 @@ These pins address:
 - CVE-2026-137199, CVE-2026-137198, CVE-2026-137197 (cross-spawn - Windows command injection)
 - CVE-2026-137201 (semver - ReDoS in range parsing)
 
-### Remaining: glob
+### Remaining: validator.js isURL advisories
 
-`glob@7.2.3` (devDependency via `rimraf@3`) is inside the published range of GHSA-c6wh-w8c3-cv3g / CVE-2026-144291 (medium). The only patched release is `glob@14.0.6` or newer. That major is not applied here: glob 14 has a different API. `rimraf@3` calls the result of `require('glob')` as a function, and in glob 14 that is an object, so forcing it makes the `rimraf@3` async API and CLI throw `TypeError: glob is not a function`. `src/ignore.ts`, the file named in the advisory, is not part of the glob 7.2.3 package.
+`validator@13.15.35` is the current npm release and is pulled in by `class-validator`. Two unreviewed GitHub advisories, both published 2026-12-04, name this version and list no patched release:
+
+- GHSA-q4w2-2ppv-rrqm / CVE-2026-144582 — `isURL()` host allowlist/denylist bypass. GitHub Advisory Database severity **medium**. NVD is Awaiting Analysis; the CNA CVSS 3.1 score is **6.1 MEDIUM**.
+- GHSA-jh64-vcm7-ghm4 / CVE-2026-144581 — `isURL()` protocol allowlist bypass when `require_tld: false`. GitHub Advisory Database severity **low**. NVD is Awaiting Analysis; the CNA CVSS 3.1 score is **4.7 MEDIUM** and the CNA CVSS 4.0 score is **2.3 LOW**.
+
+This package uses `@IsUrl({ require_tld: false })` on webhook endpoint URLs and `isURL()` in `IsUrlOrEmpty`. There is no upstream patched version to pin. Consumers should re-check parsed URL protocol and host with a WHATWG `URL` parser when those values drive redirects, fetches, or rendered links.
+
+### glob range note
+
+GitHub Advisory Database GHSA-c6wh-w8c3-cv3g / CVE-2026-144291 was updated on 2026-12-21. The reviewed range is now `>= 14.0.0, < 14.0.6`. `glob@7.2.3` (devDependency via `rimraf@3`) is outside that reviewed range, and the glob 7.2.3 package does not contain `src/ignore.ts`. The vendor advisory page still lists `<= 14.0.5`, and NVD (Deferred) still lists versions prior to 14.0.6. Forcing glob 14 remains unsafe for `rimraf@3`.
+
+### Remaining: GitHub Actions bundled undici
+
+`.github/workflows/publish.yml` pins `actions/checkout` v4.4.0 and `actions/setup-node` v4.4.0 to commit SHAs. Those releases bundle `undici@5.29.0` and `undici@5.28.5`. Current undici advisories, including GHSA-qrxm-fqhp-jwvm / CVE-2026-87018 (GitHub **high**, NVD CVSS 3.1 **7.5 HIGH**), are patched in undici 6.29.1. `actions/setup-node` v7.2.0 bundles undici 6.29.1. `actions/checkout` v7.0.1 still bundles undici 6.27.0, which remains inside the CVE-2026-87018 range (`< 6.29.1`). Moving these actions across major versions, and waiting on a checkout release that ships undici 6.29.1 or later, is left for a human decision.
 
 ## TypeScript Strict Mode
 
